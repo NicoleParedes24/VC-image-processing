@@ -6,16 +6,16 @@ from ejercicios.ejercicio4 import ejercicio4
 
 def main():
     print("=== Reto 1: Conversion a escala de grises ===")
-    print("Cierra las ventanas para continuar al Reto 2...")
     ejercicio1()
+    input("\nPresiona Enter para continuar con el Reto 2...")
 
     print("\n=== Reto 2: Ajuste de contraste ===")
-    print("Cierra las ventanas para continuar al Reto 3...")
     ejercicio2()
+    input("\nPresiona Enter para continuar con el Reto 3...")
 
     print("\n=== Reto 3: Ecualizacion ===")
-    print("Cierra las ventanas para continuar al Reto 4...")
     ejercicio3()
+    input("\nPresiona Enter para continuar con el Reto 4...")
 
     print("\n=== Reto 4: Binarizacion ===")
     ejercicio4()

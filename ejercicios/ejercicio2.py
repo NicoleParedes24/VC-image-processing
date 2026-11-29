@@ -66,42 +66,35 @@ def obtener_imagenes():
 
 def procesar_grupo(rutas, algoritmo_a, algoritmo_b, titulo_grupo, nombre_b):
     """Dos figuras por grupo (5 imágenes cada una), 6 columnas por fila."""
-    mitades = [rutas[:5], rutas[5:]]
+    # Procesar todas las imágenes primero, luego graficar
+    datos = []
+    for ruta in rutas:
+        ruta_completa = os.path.join("data", "dataset_limpio", ruta)
+        img_rgb = plt.imread(ruta_completa)
+        img_rgb_255 = (img_rgb * 255).astype(np.float32) if img_rgb.max() <= 1.0 else img_rgb.astype(np.float32)
+        img_gris = rgb_a_gris_numpy(img_rgb_255)
+        img_a = np.clip(algoritmo_a(img_gris), 0, 255)
+        img_b = np.clip(algoritmo_b(img_gris), 0, 255)
+        datos.append((os.path.basename(ruta), img_gris, img_a, img_b))
+
+    mitades = [datos[:5], datos[5:]]
     for parte, mitad in enumerate(mitades):
-        fig, axes = plt.subplots(5, 6, figsize=(18, 10))
-        fig.suptitle(f"{titulo_grupo} ({parte + 1}/2)", fontsize=14)
+        fig, axes = plt.subplots(5, 6, figsize=(14, 8))
+        fig.suptitle(f"{titulo_grupo} ({parte + 1}/2)", fontsize=12)
 
-        for i, ruta in enumerate(mitad):
-            ruta_completa = os.path.join("data", "dataset_limpio", ruta)
-            img_rgb = plt.imread(ruta_completa)
-
-            # plt.imread devuelve 0-1 para JPEG, convertir a 0-255
-            img_rgb_255 = (img_rgb * 255).astype(np.float32) if img_rgb.max() <= 1.0 else img_rgb.astype(np.float32)
-            img_gris = rgb_a_gris_numpy(img_rgb_255)   # float32, rango 0-255
-
-            img_a = np.clip(algoritmo_a(img_gris), 0, 255)
-            img_b = np.clip(algoritmo_b(img_gris), 0, 255)
-            nombre = os.path.basename(ruta)
-
-            # imshow espera 0-255 con cmap gray cuando son flotantes fuera de 0-1,
-            # pasamos vmin/vmax para forzar la escala correcta
+        for i, (nombre, img_gris, img_a, img_b) in enumerate(mitad):
             axes[i, 0].imshow(img_gris, cmap="gray", vmin=0, vmax=255)
-            axes[i, 0].set_title(f"Original\n{nombre}"); axes[i, 0].axis("off")
-
+            axes[i, 0].set_title(f"Original\n{nombre}", fontsize=7); axes[i, 0].axis("off")
             axes[i, 1].hist(img_gris.ravel(), 256, range=(0, 255))
-            axes[i, 1].set_title("Hist. Original")
-
+            axes[i, 1].set_title("Hist. Original", fontsize=7)
             axes[i, 2].imshow(img_a, cmap="gray", vmin=0, vmax=255)
-            axes[i, 2].set_title("miAmpliH"); axes[i, 2].axis("off")
-
+            axes[i, 2].set_title("miAmpliH", fontsize=7); axes[i, 2].axis("off")
             axes[i, 3].hist(img_a.ravel(), 256, range=(0, 255))
-            axes[i, 3].set_title("Hist. miAmpliH")
-
+            axes[i, 3].set_title("Hist. miAmpliH", fontsize=7)
             axes[i, 4].imshow(img_b, cmap="gray", vmin=0, vmax=255)
-            axes[i, 4].set_title(nombre_b); axes[i, 4].axis("off")
-
+            axes[i, 4].set_title(nombre_b, fontsize=7); axes[i, 4].axis("off")
             axes[i, 5].hist(img_b.ravel(), 256, range=(0, 255))
-            axes[i, 5].set_title(f"Hist. {nombre_b}")
+            axes[i, 5].set_title(f"Hist. {nombre_b}", fontsize=7)
 
         plt.tight_layout()
 
