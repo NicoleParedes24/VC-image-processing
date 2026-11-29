@@ -7,7 +7,6 @@ import numpy as np
 
 # Challenge 4: Binarización con umbral binario simple y método de Otsu.
 
-# Cambia este valor (0–255) para aplicarlo a todas las imágenes.
 UMBRAL_MANUAL = 110
 
 
