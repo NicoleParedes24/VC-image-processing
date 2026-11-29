@@ -7,10 +7,12 @@ import numpy as np
 
 # Challenge 4: Binarización con umbral binario simple y método de Otsu.
 
+# Cambia este valor (0–255) para aplicarlo a todas las imágenes.
 UMBRAL_MANUAL = 110
 
 
 def cargar_imagenes(carpeta_dataset):
+    """Lee los JPG del dataset y guarda un ejemplo de cada clase."""
     imagenes = []
     ejemplos = {}
 
@@ -41,18 +43,21 @@ def cargar_imagenes(carpeta_dataset):
 
 
 def binarizar_manual(imagen_gris):
-    "Umbral binario simple con el valor fijado en UMBRAL_MANUAL."
-    binaria = cv2.threshold(imagen_gris, UMBRAL_MANUAL, 255, cv2.THRESH_BINARY)
+    """Umbral binario simple con el valor fijado en UMBRAL_MANUAL."""
+    _, binaria = cv2.threshold(imagen_gris, UMBRAL_MANUAL, 255, cv2.THRESH_BINARY)
     return binaria
 
 
 def binarizar_otsu(imagen_gris):
-    "Umbral de Otsu: OpenCV calcula el valor óptimo automáticamente."
-    umbral, binaria = cv2.threshold(imagen_gris, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    """Umbral de Otsu: OpenCV calcula el valor óptimo automáticamente."""
+    umbral, binaria = cv2.threshold(
+        imagen_gris, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU
+    )
     return int(umbral), binaria
 
 
 def mostrar_comparacion(ejemplos):
+    """Una fila por clase: original | histograma | binaria manual | binaria Otsu."""
     plt.figure(figsize=(14, 4 * len(ejemplos)))
     posicion = 1
 
@@ -63,13 +68,13 @@ def mostrar_comparacion(ejemplos):
 
         print(f"{clase:8s} → umbral manual: {UMBRAL_MANUAL:3d} | umbral Otsu: {u_otsu:3d}")
 
-        # imagen original
+        # Columna 1: imagen original
         plt.subplot(len(ejemplos), 4, posicion)
         plt.imshow(imagen_rgb)
         plt.title(f"{clase} original")
         plt.axis("off")
 
-        # histograma con ambos umbrales
+        # Columna 2: histograma con ambos umbrales
         hist = cv2.calcHist([imagen_gris], [0], None, [256], [0, 256]).flatten()
         plt.subplot(len(ejemplos), 4, posicion + 1)
         plt.plot(hist, color="gray", linewidth=0.8)
@@ -82,7 +87,7 @@ def mostrar_comparacion(ejemplos):
         plt.ylabel("Frecuencia")
         plt.legend(fontsize=8)
 
-        # binarización con umbral manual
+        # Columna 3: binarización con umbral manual
         plt.subplot(len(ejemplos), 4, posicion + 2)
         plt.imshow(bin_manual, cmap="gray")
         plt.title(f"Umbral manual ({UMBRAL_MANUAL})")
@@ -97,6 +102,7 @@ def mostrar_comparacion(ejemplos):
         posicion += 4
 
     plt.suptitle(
+        "Challenge 4 — Binarización: umbral manual vs. Otsu",
         fontsize=13,
         fontweight="bold",
     )
@@ -105,6 +111,7 @@ def mostrar_comparacion(ejemplos):
 
 
 def ejercicio4():
+    """Ejecuta el Challenge 4: binarización con umbral manual y con Otsu."""
     carpeta_dataset = os.path.join("data", "dataset_limpio")
     imagenes, ejemplos = cargar_imagenes(carpeta_dataset)
     print(f"Total: {len(imagenes)} imágenes\n")
