@@ -1,5 +1,6 @@
 import os
 import time
+
 import cv2
 import matplotlib.pyplot as plt
 import numpy as np
@@ -105,6 +106,30 @@ def mostrar_comparacion(ejemplos):
     plt.show()
 
 
+def mostrar_grafico_tiempos(tiempo_numpy, tiempo_opencv):
+    """Compara gráficamente los tiempos de conversión."""
+    metodos = ["NumPy", "OpenCV"]
+    tiempos = [tiempo_numpy, tiempo_opencv]
+
+    figura, eje = plt.subplots(figsize=(6, 4))
+    barras = eje.bar(metodos, tiempos, color=["steelblue", "seagreen"])
+    eje.set_title("Tiempo de conversión de las imágenes")
+    eje.set_ylabel("Tiempo (segundos)")
+    eje.set_ylim(0, max(tiempos) * 1.2)
+
+    for barra, tiempo in zip(barras, tiempos):
+        eje.text(
+            barra.get_x() + barra.get_width() / 2,
+            barra.get_height(),
+            f"{tiempo:.4f} s",
+            ha="center",
+            va="bottom",
+        )
+
+    figura.tight_layout()
+    plt.show()
+
+
 def ejercicio1():
     """Ejecuta todas las partes del Ejercicio 1."""
     carpeta_dataset = os.path.join("data", "dataset_limpio")
@@ -120,3 +145,4 @@ def ejercicio1():
     print(f"Tiempo OpenCV: {tiempo_opencv:.4f} segundos")
 
     mostrar_comparacion(ejemplos)
+    mostrar_grafico_tiempos(tiempo_numpy, tiempo_opencv)
